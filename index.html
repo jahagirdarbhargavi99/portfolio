@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bhargavi Vasudev Jahagirdar</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=EB+Garamond:ital,wght@0,400;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07050f;
+  --bg2:#0f0c1e;
+  --bg3:#161228;
+  --orange:#fb923c;
+  --orange2:#fdba74;
+  --purple:#c084fc;
+  --cyan:#67e8f9;
+  --gold:#fcd34d;
+  --green:#4ade80;
+  --red:#f87171;
+  --text:#f5f0e8;
+  --text-dim:#c4bdb0;
+  --text-muted:#8a8070;
+  --mono:'Share Tech Mono',monospace;
+  --serif:'EB Garamond',serif;
+  --display:'Cinzel',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:var(--mono);color:var(--text);cursor:none}
+
+/* CURSOR */
+#cur{position:fixed;width:14px;height:14px;border:1.5px solid var(--orange);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s}
+#cur.big{width:40px;height:40px;border-color:rgba(251,146,60,.5)}
+#cur-dot{position:fixed;width:4px;height:4px;background:var(--orange);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+
+/* ═══ TITLE SCREEN ═══ */
+#title-screen{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg)}
+#title-canvas{position:absolute;inset:0;width:100%;height:100%}
+.t-inner{position:relative;z-index:2;text-align:center;padding:2rem}
+.t-kicker{font-size:10px;letter-spacing:6px;color:rgba(251,146,60,0.5);text-transform:uppercase;margin-bottom:20px}
+.t-name{font-family:var(--display);font-size:clamp(2rem,5vw,3.8rem);font-weight:700;color:#fff;letter-spacing:4px;line-height:1.05;margin-bottom:10px}
+.t-name span{color:var(--orange)}
+.t-role{font-family:var(--serif);font-size:clamp(1rem,2.2vw,1.4rem);font-style:italic;color:rgba(251,146,60,0.6);letter-spacing:2px;margin-bottom:52px}
+.t-prompt{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,0.3);animation:bfade 2s ease-in-out infinite}
+@keyframes bfade{0%,100%{opacity:.3}50%{opacity:.85}}
+.t-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.18);text-align:center;line-height:2.2;white-space:nowrap}
+
+/* ═══ GAME SCREEN ═══ */
+#game-screen{position:fixed;inset:0;z-index:10;display:none;flex-direction:column}
+
+/* TOP BAR — name + role always visible */
+#topbar{height:56px;background:rgba(7,5,15,0.97);border-bottom:1px solid rgba(251,146,60,0.2);display:flex;align-items:center;justify-content:space-between;padding:0 28px;flex-shrink:0;z-index:50}
+#topbar-left{display:flex;flex-direction:column;gap:2px}
+#topbar-name{font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:3px;color:#fff}
+#topbar-role{font-size:9px;letter-spacing:2px;color:var(--orange2);text-transform:uppercase}
+#topbar-right{display:flex;align-items:center;gap:24px}
+.topbar-stat{text-align:right}
+.ts-label{font-size:8px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;margin-bottom:1px}
+.ts-val{font-size:10px;letter-spacing:1px;color:var(--text-dim)}
+.live-pill{display:flex;align-items:center;gap:6px;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.25);padding:4px 12px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:lpulse 2s ease-in-out infinite}
+@keyframes lpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.live-text{font-size:9px;letter-spacing:2px;color:var(--green);text-transform:uppercase}
+
+/* GAME CANVAS AREA */
+#game-area{flex:1;position:relative;overflow:hidden}
+#game-canvas{display:block;width:100%;height:100%}
+
+/* BOTTOM BAR */
+#bottombar{height:32px;background:rgba(7,5,15,0.97);border-top:1px solid rgba(251,146,60,0.1);display:flex;align-items:center;overflow:hidden;flex-shrink:0}
+#ticker-inner{display:flex;align-items:center;white-space:nowrap;animation:tick 55s linear infinite}
+.t-item{font-size:9px;letter-spacing:2px;color:rgba(251,146,60,.55);text-transform:uppercase;padding:0 2.5rem}
+.t-sep{color:rgba(251,146,60,.2);font-size:10px}
+@keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* CONTROLS */
+#ctrl-hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.2);text-transform:uppercase;pointer-events:none;white-space:nowrap}
+
+/* NEAR ROOM PROMPT */
+#near-prompt{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:3px;text-transform:uppercase;padding:6px 18px;border:1px solid rgba(251,146,60,.4);color:var(--orange);background:rgba(7,5,15,.9);pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
+#near-prompt.show{opacity:1}
+
+/* BOON STACK */
+#boon-stack{position:absolute;top:12px;right:16px;width:230px;pointer-events:none;z-index:40}
+.boon{background:rgba(10,8,20,0.95);border:1px solid rgba(251,146,60,.3);border-left:3px solid var(--orange);padding:8px 12px;margin-bottom:6px;animation:boon-slide .4s ease forwards}
+@keyframes boon-slide{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+.boon-lbl{font-size:7px;letter-spacing:2px;color:rgba(251,146,60,.5);text-transform:uppercase;margin-bottom:3px}
+.boon-txt{font-size:10px;letter-spacing:.5px;color:var(--text);line-height:1.5}
+
+/* ═══ ROOM PANEL ═══ */
+#room-panel{position:fixed;inset:0;z-index:300;display:none;background:rgba(7,5,15,0.97)}
+#room-panel.open{display:flex;flex-direction:column}
+#rp-topbar{height:56px;background:var(--bg2);border-bottom:1px solid rgba(251,146,60,.2);display:flex;align-items:center;justify-content:space-between;padding:0 28px;flex-shrink:0}
+#rp-breadcrumb{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted)}
+#rp-breadcrumb span{color:var(--orange)}
+#rp-close{font-family:var(--mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:rgba(251,146,60,.6);background:transparent;border:1px solid rgba(251,146,60,.25);padding:7px 16px;cursor:none;transition:all .2s}
+#rp-close:hover{color:var(--orange);border-color:rgba(251,146,60,.55)}
+#rp-scroll{flex:1;overflow-y:auto;padding:3rem 0 5rem}
+#rp-scroll::-webkit-scrollbar{width:4px}
+#rp-scroll::-webkit-scrollbar-track{background:var(--bg)}
+#rp-scroll::-webkit-scrollbar-thumb{background:rgba(251,146,60,.2)}
+.rp-inner{max-width:820px;margin:0 auto;padding:0 3rem}
+.rp-eyebrow{font-size:9px;letter-spacing:4px;text-transform:uppercase;margin-bottom:12px}
+.rp-title{font-family:var(--display);font-size:clamp(1.8rem,4vw,2.6rem);color:#fff;letter-spacing:2px;margin-bottom:8px;line-height:1.1}
+.rp-sub{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);margin-bottom:2.5rem}
+.rp-div{width:40px;height:1px;margin:2rem 0}
+
+/* PROJECTS */
+.proj{background:var(--bg2);border:1px solid rgba(255,255,255,.1);margin-bottom:1.25rem;overflow:hidden;transition:border-color .2s}
+.proj:hover{border-color:rgba(251,146,60,.3)}
+.proj-top{padding:1.75rem 2rem;border-bottom:1px solid rgba(255,255,255,.06)}
+.proj-id{font-size:9px;letter-spacing:3px;color:var(--text-muted);margin-bottom:7px;text-transform:uppercase}
+.proj-name{font-family:var(--display);font-size:1rem;letter-spacing:1px;color:#fff;margin-bottom:8px}
+.proj-desc{font-size:12px;line-height:1.9;color:var(--text-dim)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border:1px solid rgba(255,255,255,.18);color:var(--text-dim)}
+.badge{font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:4px 11px;border:1px solid;white-space:nowrap}
+.proj-meta{padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+.proj-log{padding:1.5rem 2rem}
+.log-lbl{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);margin-bottom:1rem}
+.dec{display:grid;grid-template-columns:10px 1fr;gap:12px;margin-bottom:.9rem;align-items:start}
+.dec-dot{width:6px;height:6px;border:1.5px solid;border-radius:50%;margin-top:4px;flex-shrink:0}
+.dec-txt{font-size:12px;line-height:1.85;color:var(--text-dim)}
+.dec-txt strong{font-weight:normal;font-style:italic;color:var(--orange2)}
+
+/* SKILLS */
+.dom{margin-bottom:2.5rem}
+.dom-lbl{font-size:9px;letter-spacing:3px;text-transform:uppercase;margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid rgba(255,255,255,.08)}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:1px;background:rgba(255,255,255,.06)}
+.sc{background:var(--bg2);padding:1rem;transition:background .2s;position:relative;overflow:hidden}
+.sc:hover{background:var(--bg3)}
+.sc-fill{position:absolute;bottom:0;left:0;right:0;opacity:.08;transition:opacity .2s}
+.sc:hover .sc-fill{opacity:.13}
+.sc-name{position:relative;font-size:10px;letter-spacing:1px;color:var(--text);text-transform:uppercase;margin-bottom:4px;font-weight:500}
+.sc-sub{position:relative;font-size:9px;color:var(--text-dim);line-height:1.5}
+
+/* TIMELINE */
+.tl{margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid rgba(255,255,255,.07)}
+.tl:last-child{border-bottom:none}
+.tl-header{display:flex;gap:1.5rem;align-items:baseline;margin-bottom:.75rem;flex-wrap:wrap}
+.tl-date{font-size:9px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;flex-shrink:0;background:rgba(255,255,255,.05);padding:3px 10px}
+.tl-role{font-family:var(--display);font-size:.95rem;letter-spacing:1px;color:#fff}
+.tl-co{font-size:10px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;margin-bottom:.75rem}
+.tl-pts{list-style:none}
+.tl-pts li{font-size:12px;line-height:1.85;color:var(--text-dim);padding-left:18px;position:relative;margin-bottom:.35rem}
+.tl-pts li::before{content:'→';position:absolute;left:0;color:var(--orange);font-size:10px;top:3px}
+
+/* UNBUILT */
+.ub{background:var(--bg2);border:1px solid rgba(248,113,113,.15);padding:1.75rem;margin-bottom:1.25rem;position:relative}
+.ub::after{content:'UNBUILT';position:absolute;top:1rem;right:1rem;font-size:8px;letter-spacing:2px;color:rgba(248,113,113,.55);border:1px solid rgba(248,113,113,.2);padding:2px 8px}
+.ub-name{font-family:var(--display);font-size:.9rem;letter-spacing:1px;color:#fff;margin-bottom:.6rem}
+.ub-desc{font-size:12px;line-height:1.9;color:var(--text-dim);margin-bottom:1.25rem}
+.flow{display:flex;align-items:center;overflow-x:auto;padding-bottom:.5rem}
+.fn{flex-shrink:0;text-align:center;width:82px}
+.fb{width:66px;height:32px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;margin:0 auto 3px;font-size:7px;letter-spacing:.5px;color:var(--text-dim);text-transform:uppercase;text-align:center;line-height:1.3;padding:4px}
+.fa{flex-shrink:0;width:16px;height:1px;background:rgba(255,255,255,.12);position:relative;top:-12px}
+.fa::after{content:'';position:absolute;right:-1px;top:-3px;border:3px solid transparent;border-left:5px solid rgba(255,255,255,.14)}
+
+/* CONTACT */
+.ct-box{border:1px solid rgba(251,146,60,.25);padding:4rem;text-align:center;position:relative;background:var(--bg2);margin-bottom:1.5rem}
+.ct-box::before,.ct-box::after{content:'';position:absolute;width:22px;height:22px}
+.ct-box::before{top:-1px;left:-1px;border-top:2px solid var(--orange);border-left:2px solid var(--orange)}
+.ct-box::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--orange);border-right:2px solid var(--orange)}
+.ct-head{font-family:var(--display);font-size:clamp(1.3rem,3vw,2rem);color:#fff;letter-spacing:2px;margin-bottom:.75rem;line-height:1.2}
+.ct-sub{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);margin-bottom:.5rem}
+.ct-status{font-size:10px;letter-spacing:2px;color:var(--green);text-transform:uppercase;margin-bottom:2.5rem}
+.btn{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;padding:12px 28px;border:1px solid;background:transparent;cursor:none;transition:all .2s;text-decoration:none}
+.btn-orange{color:var(--orange);border-color:rgba(251,146,60,.4);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.btn-orange:hover{background:rgba(251,146,60,.1)}
+.ct-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ct-cell{background:var(--bg2);border:1px solid rgba(255,255,255,.1);padding:1.25rem}
+.ct-cell-lbl{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);margin-bottom:.5rem}
+.ct-cell-val{font-size:12px;color:var(--text-dim);line-height:1.8}
+</style>
+</head>
+<body>
+<div id="cur"></div><div id="cur-dot"></div>
+
+<!-- TITLE SCREEN -->
+<div id="title-screen">
+  <canvas id="title-canvas"></canvas>
+  <div class="t-inner">
+    <div class="t-kicker">A Portfolio — Played, Not Browsed</div>
+    <div class="t-name">BHARGAVI<br><span>JAHAGIRDAR</span></div>
+    <div class="t-role">AI Engineer · Data Engineer · Data Scientist</div>
+    <div class="t-prompt">Press any key or click to begin the run</div>
+  </div>
+  <div class="t-hint">WASD / Arrow Keys — Move &nbsp;·&nbsp; E or Enter — Enter Room &nbsp;·&nbsp; ESC — Exit Room</div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen">
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <div id="topbar-left">
+      <div id="topbar-name">BHARGAVI VASUDEV JAHAGIRDAR</div>
+      <div id="topbar-role">AI Engineer &nbsp;·&nbsp; Data Engineer &nbsp;·&nbsp; Data Scientist &nbsp;·&nbsp; MS Data Science, Indiana University 2025</div>
+    </div>
+    <div id="topbar-right">
+      <div class="topbar-stat">
+        <div class="ts-label">Location</div>
+        <div class="ts-val">Indiana, USA</div>
+      </div>
+      <div class="topbar-stat">
+        <div class="ts-label">Clock</div>
+        <div class="ts-val" id="clock-hud">--:--:--</div>
+      </div>
+      <div class="live-pill">
+        <div class="live-dot"></div>
+        <div class="live-text">Actively Seeking</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME CANVAS -->
+  <div id="game-area">
+    <canvas id="game-canvas"></canvas>
+    <div id="boon-stack"></div>
+    <div id="near-prompt" id="near-prompt"></div>
+    <div id="ctrl-hint">WASD / Arrows — Move &nbsp;|&nbsp; E — Enter Room &nbsp;|&nbsp; ESC — Exit</div>
+  </div>
+
+  <!-- BOTTOM TICKER -->
+  <div id="bottombar">
+    <div id="ticker-inner">
+      <span class="t-item">AI Academic Advisor deployed on Microsoft Teams — 2025</span><span class="t-sep">·</span>
+      <span class="t-item">Transition to Teaching: 28 hrs/week → 4 minutes</span><span class="t-sep">·</span>
+      <span class="t-item">Batch Pre-validation Engine: 0% ETL failure rate</span><span class="t-sep">·</span>
+      <span class="t-item">LLM hallucinations ↓25% via evaluation pipelines</span><span class="t-sep">·</span>
+      <span class="t-item">850,000+ university emails clustered — LDA + NLP</span><span class="t-sep">·</span>
+      <span class="t-item">200+ SQL queries migrated Netezza → Snowflake: zero disruption</span><span class="t-sep">·</span>
+      <span class="t-item">Email orchestration agent: manual triage ↓70%</span><span class="t-sep">·</span>
+      <span class="t-item">$1M+ recurring revenue enabled at Quantiphi</span><span class="t-sep">·</span>
+      <span class="t-item">AI Academic Advisor deployed on Microsoft Teams — 2025</span><span class="t-sep">·</span>
+      <span class="t-item">Transition to Teaching: 28 hrs/week → 4 minutes</span><span class="t-sep">·</span>
+      <span class="t-item">Batch Pre-validation Engine: 0% ETL failure rate</span><span class="t-sep">·</span>
+      <span class="t-item">LLM hallucinations ↓25% via evaluation pipelines</span><span class="t-sep">·</span>
+      <span class="t-item">850,000+ university emails clustered — LDA + NLP</span><span class="t-sep">·</span>
+      <span class="t-item">200+ SQL queries migrated Netezza → Snowflake: zero disruption</span><span class="t-sep">·</span>
+      <span class="t-item">Email orchestration agent: manual triage ↓70%</span><span class="t-sep">·</span>
+      <span class="t-item">$1M+ recurring revenue enabled at Quantiphi</span><span class="t-sep">·</span>
+    </div>
+  </div>
+</div>
+
+<!-- ROOM PANEL -->
+<div id="room-panel">
+  <div id="rp-topbar">
+    <div id="rp-breadcrumb">THE RUN &nbsp;›&nbsp; <span id="rp-room-name">—</span></div>
+    <button id="rp-close">ESC — Return to Map</button>
+  </div>
+  <div id="rp-scroll"><div class="rp-inner" id="panel-content"></div></div>
+</div>
+
+<script>
+// ── CURSOR ──
+const cur=document.getElementById('cur'),cdot=document.getElementById('cur-dot');
+document.addEventListener('mousemove',e=>{cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';cdot.style.left=e.clientX+'px';cdot.style.top=e.clientY+'px';});
+
+// ── CLOCK ──
+setInterval(()=>{const el=document.getElementById('clock-hud');if(el)el.textContent=new Date().toTimeString().slice(0,8);},1000);
+
+// ── TITLE CANVAS ──
+const tc=document.getElementById('title-canvas'),tctx=tc.getContext('2d');
+let TW,TH,tf=0;
+const tstars=Array.from({length:220},()=>({x:Math.random()*3000,y:Math.random()*2000,r:Math.random()*1.2+.2,a:Math.random()*.5+.1,tw:Math.random()*Math.PI*2,sp:Math.random()*.01+.003}));
+function resT(){TW=tc.width=window.innerWidth;TH=tc.height=window.innerHeight;}
+resT();window.addEventListener('resize',resT);
+function drawTitle(){
+  tctx.fillStyle='#07050f';tctx.fillRect(0,0,TW,TH);
+  tstars.forEach(s=>{s.tw+=s.sp;tctx.beginPath();tctx.arc(s.x%TW,s.y%TH,s.r,0,Math.PI*2);tctx.fillStyle=`rgba(200,180,150,${s.a*(0.5+0.5*Math.sin(s.tw))})`;tctx.fill();});
+  const vg=tctx.createRadialGradient(TW/2,TH/2,TH*.15,TW/2,TH/2,TH*.75);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(7,5,15,.75)');
+  tctx.fillStyle=vg;tctx.fillRect(0,0,TW,TH);
+  tf++;requestAnimationFrame(drawTitle);
+}
+drawTitle();
+
+function startGame(){
+  const ts=document.getElementById('title-screen');
+  ts.style.transition='opacity .9s ease';ts.style.opacity='0';
+  setTimeout(()=>{ts.style.display='none';document.getElementById('game-screen').style.display='flex';initGame();},900);
+}
+document.addEventListener('keydown',e=>{if(document.getElementById('title-screen').style.display!=='none')startGame();});
+document.getElementById('title-screen').addEventListener('click',startGame);
+
+// ── GAME ENGINE ──
+const gc=document.getElementById('game-canvas'),gctx=gc.getContext('2d');
+let GW,GH,gameRunning=false,gf=0;
+
+const ROOMS=[
+  {id:'forge',  label:'THE FORGE',  sub:'Projects & Systems',col:[251,146,60], content:'projects'},
+  {id:'armory', label:'THE ARMORY', sub:'Skills & Arsenal',  col:[103,232,249],content:'skills'},
+  {id:'lore',   label:'LORE CHAMBER',sub:'Career Chronicle', col:[192,132,252],content:'lore'},
+  {id:'vault',  label:'THE VAULT',  sub:'Unbuilt Systems',   col:[248,113,113],content:'hidden'},
+  {id:'final',  label:'FINAL CHAMBER',sub:'The Architect',   col:[252,211,77], content:'contact'},
+];
+
+const BOONS=[
+  {t:'Automation: 28 hrs/week → 4 minutes'},
+  {t:'AI Advisor: hallucinations ↓25%'},
+  {t:'ETL batch failure rate: 0%'},
+  {t:'850,000+ emails clustered via NLP'},
+  {t:'$1M+ revenue enabled at Quantiphi'},
+  {t:'Email triage reduced by 70%'},
+  {t:'87% accuracy: engagement ML model'},
+  {t:'200+ SQL queries migrated: zero disruption'},
+  {t:'Multi-agent RAG: Teams deployed'},
+  {t:'18+ projects: 100% on-time delivery'},
+];
+
+let rooms=[],player={x:0,y:0,speed:2.6,facing:'down'};
+let keys={},nearRoom=null,roomVisited={};
+let boonQueue=[...BOONS].sort(()=>Math.random()-.5),boonCooldown=0,activeBoons=[];
+let bgStars=[];
+
+function resG(){
+  GW=gc.width=document.getElementById('game-area').offsetWidth;
+  GH=gc.height=document.getElementById('game-area').offsetHeight;
+}
+
+function layoutRooms(){
+  resG();
+  const pad=Math.min(GW,GH)*.06;
+  const cx=GW/2,cy=GH/2;
+  // Randomise the first 4, keep final (boss) in centre
+  const shuffled=[...ROOMS.slice(0,4)].sort(()=>Math.random()-.5);
+  const defs=[...shuffled,ROOMS[4]];
+
+  const rw=Math.min(GW*.22,200),rh=Math.min(GH*.26,160);
+  const gap=Math.min(GW*.06,50);
+
+  rooms=defs.map((def,i)=>{
+    let x,y,w=rw,h=rh;
+    if(i===0){x=cx-rw-gap;y=cy-rh-gap*.6}         // top-left
+    else if(i===1){x=cx+gap;y=cy-rh-gap*.6}         // top-right
+    else if(i===2){x=cx-rw-gap;y=cy+gap*.6}         // bottom-left
+    else if(i===3){x=cx+gap;y=cy+gap*.6}             // bottom-right
+    else{x=cx-rw*.5;y=cy-rh*.5;w=rw;h=rh}           // centre (boss)
+    return{...def,x,y,w,h};
+  });
+
+  player.x=cx;player.y=GH-80;
+}
+
+function initGame(){
+  gameRunning=true;
+  bgStars=Array.from({length:200},()=>({x:Math.random()*5000,y:Math.random()*4000,r:Math.random()*1.1+.2,a:Math.random()*.45+.1,tw:Math.random()*Math.PI*2,sp:Math.random()*.008+.002}));
+  layoutRooms();
+  window.addEventListener('resize',layoutRooms);
+  gameLoop();
+}
+
+// INPUT
+document.addEventListener('keydown',e=>{
+  keys[e.key]=true;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  if((e.key==='e'||e.key==='E'||e.key==='Enter')&&nearRoom)openRoom(nearRoom);
+  if(e.key==='Escape')closeRoom();
+});
+document.addEventListener('keyup',e=>keys[e.key]=false);
+
+function movePlayer(){
+  let dx=0,dy=0;
+  if(keys['ArrowLeft']||keys['a']||keys['A']){dx=-1;player.facing='left';}
+  if(keys['ArrowRight']||keys['d']||keys['D']){dx=1;player.facing='right';}
+  if(keys['ArrowUp']||keys['w']||keys['W']){dy=-1;player.facing='up';}
+  if(keys['ArrowDown']||keys['s']||keys['S']){dy=1;player.facing='down';}
+  if(dx&&dy){dx*=.707;dy*=.707;}
+  player.x=Math.max(20,Math.min(GW-20,player.x+dx*player.speed));
+  player.y=Math.max(20,Math.min(GH-20,player.y+dy*player.speed));
+}
+
+function checkNear(){
+  nearRoom=null;
+  rooms.forEach(r=>{
+    const inX=player.x>r.x-28&&player.x<r.x+r.w+28;
+    const inY=player.y>r.y-28&&player.y<r.y+r.h+28;
+    if(inX&&inY)nearRoom=r;
+  });
+  const np=document.getElementById('near-prompt');
+  if(nearRoom){np.textContent=`[ E ] Enter — ${nearRoom.label}`;np.classList.add('show');}
+  else np.classList.remove('show');
+}
+
+function triggerBoon(){
+  if(boonQueue.length===0||boonCooldown>0)return;
+  const b=boonQueue.shift();
+  activeBoons.unshift(b);
+  if(activeBoons.length>5)activeBoons.pop();
+  boonCooldown=220;
+  const stack=document.getElementById('boon-stack');
+  stack.innerHTML=activeBoons.map(b=>`<div class="boon"><div class="boon-lbl">Discovery Unlocked</div><div class="boon-txt">${b.t}</div></div>`).join('');
+}
+
+function drawGame(){
+  gctx.fillStyle='#07050f';gctx.fillRect(0,0,GW,GH);
+
+  // bg stars
+  bgStars.forEach(s=>{s.tw+=s.sp;gctx.beginPath();gctx.arc(s.x%GW,s.y%GH,s.r,0,Math.PI*2);gctx.fillStyle=`rgba(190,170,140,${s.a*(0.5+0.5*Math.sin(s.tw))})`;gctx.fill();});
+
+  // floor grid
+  gctx.strokeStyle='rgba(251,146,60,0.05)';gctx.lineWidth=.5;
+  for(let x=0;x<GW;x+=44){gctx.beginPath();gctx.moveTo(x,0);gctx.lineTo(x,GH);gctx.stroke();}
+  for(let y=0;y<GH;y+=44){gctx.beginPath();gctx.moveTo(0,y);gctx.lineTo(GW,y);gctx.stroke();}
+
+  // corridors
+  const centre=rooms[4];
+  if(centre){
+    const ccx=centre.x+centre.w/2,ccy=centre.y+centre.h/2;
+    rooms.slice(0,4).forEach((r,i)=>{
+      const rx=r.x+r.w/2,ry=r.y+r.h/2;
+      gctx.beginPath();gctx.moveTo(rx,ry);gctx.lineTo(ccx,ccy);
+      gctx.strokeStyle='rgba(251,146,60,0.07)';gctx.lineWidth=18;gctx.stroke();
+      gctx.strokeStyle='rgba(251,146,60,0.15)';gctx.lineWidth=.8;
+      gctx.setLineDash([5,10]);gctx.stroke();gctx.setLineDash([]);
+      // pulse dot
+      const pp=(Math.sin(gf*.02+i*1.6)+1)/2;
+      gctx.beginPath();gctx.arc(rx+(ccx-rx)*pp,ry+(ccy-ry)*pp,2.5,0,Math.PI*2);
+      gctx.fillStyle='rgba(251,146,60,0.5)';gctx.fill();
+    });
+    // ring connections
+    rooms.slice(0,4).forEach((r,i)=>{
+      const next=rooms[(i+1)%4];
+      const rx=r.x+r.w/2,ry=r.y+r.h/2,nx=next.x+next.w/2,ny=next.y+next.h/2;
+      gctx.beginPath();gctx.moveTo(rx,ry);gctx.lineTo(nx,ny);
+      gctx.strokeStyle='rgba(168,85,247,0.04)';gctx.lineWidth=8;gctx.stroke();
+      gctx.strokeStyle='rgba(168,85,247,0.08)';gctx.lineWidth=.6;
+      gctx.setLineDash([3,8]);gctx.stroke();gctx.setLineDash([]);
+    });
+  }
+
+  // rooms
+  rooms.forEach(r=>{
+    const[rc,gc2,bc]=r.col;
+    const isNear=r===nearRoom;
+    const isVisited=roomVisited[r.id];
+    const cx2=r.x+r.w/2,cy2=r.y+r.h/2;
+
+    // outer glow
+    if(isNear){
+      for(let i=5;i>=1;i--){
+        gctx.fillStyle=`rgba(${rc},${gc2},${bc},${0.025/i})`;
+        gctx.fillRect(r.x-i*8,r.y-i*8,r.w+i*16,r.h+i*16);
+      }
+    }
+
+    // room fill — much brighter
+    gctx.fillStyle=`rgba(${rc},${gc2},${bc},${isNear?.14:.07})`;
+    gctx.fillRect(r.x,r.y,r.w,r.h);
+
+    // room border
+    gctx.strokeStyle=`rgba(${rc},${gc2},${bc},${isNear?.9:isVisited?.35:.5})`;
+    gctx.lineWidth=isNear?2:1;
+    gctx.strokeRect(r.x,r.y,r.w,r.h);
+
+    // corner marks
+    const tk=11;gctx.strokeStyle=`rgba(${rc},${gc2},${bc},${isNear?1:.7})`;gctx.lineWidth=1.8;
+    [[r.x,r.y,1,1],[r.x+r.w,r.y,-1,1],[r.x,r.y+r.h,1,-1],[r.x+r.w,r.y+r.h,-1,-1]].forEach(([px,py,dx,dy])=>{
+      gctx.beginPath();gctx.moveTo(px+dx*tk,py);gctx.lineTo(px,py);gctx.lineTo(px,py+dy*tk);gctx.stroke();
+    });
+
+    // inner scanlines
+    gctx.strokeStyle=`rgba(${rc},${gc2},${bc},0.05)`;gctx.lineWidth=.5;
+    for(let sy=r.y+8;sy<r.y+r.h;sy+=12){gctx.beginPath();gctx.moveTo(r.x+4,sy);gctx.lineTo(r.x+r.w-4,sy);gctx.stroke();}
+
+    // door glow
+    const dw=Math.min(r.w*.4,48);
+    gctx.fillStyle=`rgba(${rc},${gc2},${bc},${isNear?.7+.2*Math.sin(gf*.07):.3})`;
+    gctx.fillRect(cx2-dw/2,r.y+r.h-3,dw,4);
+
+    // label — much larger + brighter
+    gctx.font=`bold ${Math.max(12,Math.min(r.w*.08,14))}px "Share Tech Mono"`;
+    gctx.textAlign='center';
+    gctx.fillStyle=`rgba(${rc},${gc2},${bc},${isNear?1:.85})`;
+    gctx.fillText(r.label,cx2,cy2-8);
+
+    gctx.font=`${Math.max(10,Math.min(r.w*.065,11))}px "Share Tech Mono"`;
+    gctx.fillStyle=`rgba(${rc},${gc2},${bc},${isNear?.75:.55})`;
+    gctx.fillText(r.sub,cx2,cy2+10);
+
+    // visited tick
+    if(isVisited){
+      gctx.font='10px "Share Tech Mono"';
+      gctx.fillStyle=`rgba(${rc},${gc2},${bc},0.55)`;
+      gctx.fillText('✓ EXPLORED',cx2,r.y-10);
+    }
+  });
+
+  // player
+  const px=player.x,py=player.y;
+  for(let i=5;i>=1;i--){gctx.beginPath();gctx.arc(px,py,i*5,0,Math.PI*2);gctx.fillStyle=`rgba(251,146,60,${0.035/i})`;gctx.fill();}
+  gctx.beginPath();gctx.arc(px,py,9,0,Math.PI*2);gctx.fillStyle='rgba(251,146,60,.95)';gctx.fill();
+  gctx.beginPath();gctx.arc(px,py,4,0,Math.PI*2);gctx.fillStyle='#fff';gctx.fill();
+  const dmap={up:[0,-12],down:[0,12],left:[-12,0],right:[12,0]};
+  const[fdx,fdy]=dmap[player.facing]||[0,12];
+  gctx.beginPath();gctx.arc(px+fdx*.6,py+fdy*.6,3,0,Math.PI*2);gctx.fillStyle='rgba(253,186,116,.7)';gctx.fill();
+
+  gf++;
+}
+
+function gameLoop(){
+  if(!gameRunning)return;
+  if(document.getElementById('room-panel').classList.contains('open')){requestAnimationFrame(gameLoop);return;}
+  movePlayer();checkNear();
+  if(boonCooldown>0)boonCooldown--;
+  if(boonCooldown===0&&nearRoom&&!roomVisited[nearRoom.id])triggerBoon();
+  drawGame();
+  requestAnimationFrame(gameLoop);
+}
+
+// ── OPEN / CLOSE ROOM ──
+function openRoom(r){
+  roomVisited[r.id]=true;triggerBoon();
+  document.getElementById('rp-room-name').textContent=r.label;
+  const[rc,gc2,bc]=r.col;
+  const col=`rgb(${rc},${gc2},${bc})`;
+  document.getElementById('panel-content').innerHTML=`
+    <div class="rp-eyebrow" style="color:${col}">// ${r.label}</div>
+    <div class="rp-title">${PANEL[r.content].title}</div>
+    <div class="rp-sub">${PANEL[r.content].sub}</div>
+    <div class="rp-div" style="background:rgba(${rc},${gc2},${bc},.25)"></div>
+    ${PANEL[r.content].html()}
+  `;
+  document.getElementById('room-panel').classList.add('open');
+  document.getElementById('rp-scroll').scrollTop=0;
+  cur.classList.add('big');
+}
+function closeRoom(){document.getElementById('room-panel').classList.remove('open');cur.classList.remove('big');}
+document.getElementById('rp-close').addEventListener('click',closeRoom);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('room-panel').classList.contains('open'))closeRoom();});
+
+// ── PANEL CONTENT ──
+const PANEL={
+  projects:{
+    title:'Artifacts',sub:'Systems built and shipped to production',
+    html:()=>`
+      <div class="proj">
+        <div class="proj-top">
+          <div class="proj-id">PRJ-001 · 2025 · Indiana University</div>
+          <div class="proj-name">AI ACADEMIC ADVISOR</div>
+          <div class="proj-desc">Production multi-agent AI deployed on Microsoft Teams. Students ask policy, finance, and course questions — the system retrieves from the enterprise data warehouse, reasons across agents, and responds with guardrails and fallbacks. Hallucinations reduced by 25%.</div>
+          <div class="tags"><span class="tag">Azure OpenAI</span><span class="tag">Copilot Studio</span><span class="tag">RAG</span><span class="tag">Multi-Agent</span><span class="tag">Azure Data Factory</span><span class="tag">REST APIs</span><span class="tag">Prompt Engineering</span></div>
+        </div>
+        <div class="proj-meta">
+          <span style="font-size:9px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase">Impact</span>
+          <span class="badge" style="color:#fb923c;border-color:rgba(251,146,60,.3)">Hallucinations ↓25%</span>
+        </div>
+        <div class="proj-log">
+          <div class="log-lbl">// Architectural Decisions</div>
+          <div class="dec"><div class="dec-dot" style="border-color:#fb923c"></div><div class="dec-txt"><strong>RAG over fine-tuning</strong> — policy documents change every semester. Fine-tuning bakes yesterday's accuracy into tomorrow's model. RAG retrieves the current truth every single time.</div></div>
+          <div class="dec"><div class="dec-dot" style="border-color:#fb923c"></div><div class="dec-txt"><strong>Normalized data model before touching the LLM</strong> — designed and normalized the warehouse schema first. The AI is only as accurate as its data source, so the data model was the first deliverable.</div></div>
+          <div class="dec"><div class="dec-dot" style="border-color:#fb923c"></div><div class="dec-txt"><strong>Multi-agent over monolith</strong> — one agent handling everything fails silently. Separate agents for retrieval, reasoning, and response means failures are isolated, traceable, and fixable.</div></div>
+        </div>
+      </div>
+      <div class="proj">
+        <div class="proj-top">
+          <div class="proj-id">PRJ-002 · 2025 · Indiana University</div>
+          <div class="proj-name">TRANSITION TO TEACHING</div>
+          <div class="proj-desc">End-to-end scholarship eligibility automation. A SQL + Python + Power Automate pipeline replaced 28 hours of weekly manual processing with a 4-minute automated run, handling full PII data with security compliance and weekly delta detection.</div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">SQL</span><span class="tag">Power Automate</span><span class="tag">Azure DWH</span><span class="tag">CTEs</span><span class="tag">Window Functions</span></div>
+        </div>
+        <div class="proj-meta">
+          <span style="font-size:9px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase">Impact</span>
+          <span class="badge" style="color:#4ade80;border-color:rgba(74,222,128,.3)">28 hrs → 4 minutes</span>
+        </div>
+        <div class="proj-log">
+          <div class="log-lbl">// Architectural Decisions</div>
+          <div class="dec"><div class="dec-dot" style="border-color:#4ade80"></div><div class="dec-txt"><strong>SQL-first, Python for the edges</strong> — the eligibility logic belongs in the warehouse where the data lives. CTEs and window functions do the calculation; Python automates the bookends only.</div></div>
+          <div class="dec"><div class="dec-dot" style="border-color:#4ade80"></div><div class="dec-txt"><strong>Unit tests before any stakeholder saw output</strong> — with PII and financial data, a silent wrong answer is worse than a loud failure. Validation was built before delivery, not after.</div></div>
+        </div>
+      </div>
+      <div class="proj">
+        <div class="proj-top">
+          <div class="proj-id">PRJ-003 · 2025 · Indiana University</div>
+          <div class="proj-name">BATCH PRE-VALIDATION ENGINE</div>
+          <div class="proj-desc">Intelligent agent that intercepts ETL batch loads before ingestion, validates datatypes against schema, and emails the file creator with LLM-generated plain-English fix instructions. ETL failure rate dropped to 0%.</div>
+          <div class="tags"><span class="tag">Copilot Studio</span><span class="tag">Azure</span><span class="tag">ETL</span><span class="tag">Prompt Engineering</span><span class="tag">LLM</span></div>
+        </div>
+        <div class="proj-meta">
+          <span style="font-size:9px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase">Impact</span>
+          <span class="badge" style="color:#c084fc;border-color:rgba(192,132,252,.3)">ETL Failure Rate: 0%</span>
+        </div>
+        <div class="proj-log">
+          <div class="log-lbl">// Architectural Decisions</div>
+          <div class="dec"><div class="dec-dot" style="border-color:#c084fc"></div><div class="dec-txt"><strong>Pre-validate, never post-fix</strong> — catching schema mismatches after load means hours of rollback. Pre-validation intercepts at ingestion. Cost of checking: milliseconds. Cost of not checking: days.</div></div>
+          <div class="dec"><div class="dec-dot" style="border-color:#c084fc"></div><div class="dec-txt"><strong>LLM only for the error message</strong> — the validation logic is deterministic SQL. The LLM's only job is translating a cryptic schema error into plain language a non-engineer can act on immediately.</div></div>
+        </div>
+      </div>
+      <div class="proj">
+        <div class="proj-top">
+          <div class="proj-id">PRJ-004 · 2025 · Personal</div>
+          <div class="proj-name">AUTONOMOUS EMAIL ORCHESTRATION</div>
+          <div class="proj-desc">Gemini Flash 2.5 multi-agent system. Classifies emails, extracts intent, validates context, and auto-creates Google Calendar tasks and reminders — reducing manual triage by 70%.</div>
+          <div class="tags"><span class="tag">Gemini Flash 2.5</span><span class="tag">Gmail API</span><span class="tag">Calendar API</span><span class="tag">GCP</span><span class="tag">Multi-Agent</span></div>
+        </div>
+        <div class="proj-meta"><span style="font-size:9px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase">Impact</span><span class="badge" style="color:#fcd34d;border-color:rgba(252,211,77,.3)">Triage ↓70%</span></div>
+      </div>
+      <div class="proj">
+        <div class="proj-top">
+          <div class="proj-id">PRJ-005 · 2025 · Personal</div>
+          <div class="proj-name">CLAUSEGLASS — CONTRACT ANALYZER</div>
+          <div class="proj-desc">AI-powered contract analysis platform. Fine-tuned LLMs on legal datasets extract, classify, and risk-score contract clauses. Targets 40% reduction in manual legal review time.</div>
+          <div class="tags"><span class="tag">OpenAI GPT</span><span class="tag">LangChain</span><span class="tag">Hugging Face</span><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">AWS</span></div>
+        </div>
+        <div class="proj-meta"><span style="font-size:9px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase">Status</span><span class="badge" style="color:#f87171;border-color:rgba(248,113,113,.3)">In Progress</span></div>
+      </div>
+    `
+  },
+  skills:{
+    title:'Arsenal',sub:'Every weapon in the kit',
+    html:()=>`
+      <div class="dom">
+        <div class="dom-lbl" style="color:#fb923c">AI & Automation — Peak Expertise</div>
+        <div class="sg">${[['LLMs','GPT · Llama · Gemini · Claude',90],['RAG Systems','Retrieval · Chunking · Vector',88],['Prompt Engineering','Accuracy · Routing · Fallbacks',86],['Multi-Agent','Orchestration · Tool Calling',85],['Copilot Studio','Production Deployed',83],['LangChain','Chains · Agents · Tools',78],['Azure OpenAI','Enterprise Grade',82],['Hugging Face','Fine-tuning · NLP',76]].map(([n,s,p])=>`<div class="sc"><div class="sc-fill" style="height:${p*.5}px;background:rgba(251,146,60,1)"></div><div class="sc-name">${n}</div><div class="sc-sub">${s}</div></div>`).join('')}</div>
+      </div>
+      <div class="dom">
+        <div class="dom-lbl" style="color:#67e8f9">Data Engineering</div>
+        <div class="sg">${[['Python','ETL · APIs · Automation',92],['SQL','CTEs · Windows · Optimization',95],['Apache Airflow','Workflow Orchestration',86],['Snowflake','Schemas · Migration',88],['BigQuery','Pipelines · Analytics',86],['dbt','Transformations',78],['PySpark','Big Data Processing',80],['Azure Data Factory','Production ETL',83]].map(([n,s,p])=>`<div class="sc"><div class="sc-fill" style="height:${p*.5}px;background:rgba(103,232,249,1)"></div><div class="sc-name">${n}</div><div class="sc-sub">${s}</div></div>`).join('')}</div>
+      </div>
+      <div class="dom">
+        <div class="dom-lbl" style="color:#c084fc">Data Science & ML</div>
+        <div class="sg">${[['Scikit-learn','Classification · Clustering',85],['PyTorch','Deep Learning',75],['NLP','NLTK · SpaCy · Topic Modeling',83],['A/B Testing','Hypothesis · ANOVA',88],['Stat Analysis','t-tests · Regression',86],['Feature Eng.','Imputation · Reduction',83]].map(([n,s,p])=>`<div class="sc"><div class="sc-fill" style="height:${p*.5}px;background:rgba(192,132,252,1)"></div><div class="sc-name">${n}</div><div class="sc-sub">${s}</div></div>`).join('')}</div>
+      </div>
+      <div class="dom">
+        <div class="dom-lbl" style="color:#fcd34d">Cloud & Infrastructure</div>
+        <div class="sg">${[['AWS','S3 · EC2 · SageMaker · Glue',82],['GCP','BigQuery · Dataflow · Composer',86],['Azure','Fabric · Databricks · Functions',86],['Docker','Containerization',76],['GitHub','CI/CD · Version Control',88]].map(([n,s,p])=>`<div class="sc"><div class="sc-fill" style="height:${p*.5}px;background:rgba(252,211,77,1)"></div><div class="sc-name">${n}</div><div class="sc-sub">${s}</div></div>`).join('')}</div>
+      </div>
+      <div class="dom">
+        <div class="dom-lbl" style="color:#f87171">Visualization & BI</div>
+        <div class="sg">${[['Tableau','Executive Dashboards',90],['Power BI','KPI Reporting',86],['Looker Studio','Research Analytics',86],['QuickSight','AWS Dashboards',78]].map(([n,s,p])=>`<div class="sc"><div class="sc-fill" style="height:${p*.5}px;background:rgba(248,113,113,1)"></div><div class="sc-name">${n}</div><div class="sc-sub">${s}</div></div>`).join('')}</div>
+      </div>
+    `
+  },
+  lore:{
+    title:'The Chronicle',sub:'4+ years · Indiana University · Quantiphi Analytics',
+    html:()=>`
+      <div class="tl">
+        <div class="tl-header"><span class="tl-date">Oct 2025 — Present</span><span class="tl-role">AI Tools & Automation Specialist</span></div>
+        <div class="tl-co">Indiana University — Strategic Initiatives</div>
+        <ul class="tl-pts">
+          <li>Built production AI Academic Advisor on Microsoft Teams — RAG + multi-agent + Azure OpenAI</li>
+          <li>Reduced LLM hallucinations by 25% via evaluation pipelines and guardrails</li>
+          <li>Automated scholarship eligibility processing: 28 hrs/week → 4 minutes</li>
+          <li>Clustered 850,000+ university emails using LDA topic modeling and NLP pipelines</li>
+          <li>Built batch pre-validation agent: ETL failure rate reduced to 0%</li>
+          <li>Deduplication pipeline: 40+ hrs/week → 2 hrs using RapidFuzz + DBSCAN on 10,000+ records</li>
+        </ul>
+      </div>
+      <div class="tl">
+        <div class="tl-header"><span class="tl-date">Nov 2023 — May 2025</span><span class="tl-role">Data Engineer / Research Assistant</span></div>
+        <div class="tl-co">Indiana University Bloomington</div>
+        <ul class="tl-pts">
+          <li>Built and optimized SQL + Python ETL pipelines, reducing processing time by 30%</li>
+          <li>Achieved 100% data accuracy via unit tests for schema validation and field-level consistency</li>
+          <li>87% accuracy classifying student VR engagement — Random Forest + XGBoost on 100+ responses</li>
+          <li>K-Means segmentation of 100+ students into 4 clusters, explaining 68% of engagement variance</li>
+          <li>Delivered 5 executive Tableau/Looker dashboards informing grant funding decisions</li>
+        </ul>
+      </div>
+      <div class="tl">
+        <div class="tl-header"><span class="tl-date">May 2024 — Oct 2024</span><span class="tl-role">Business Analyst Intern</span></div>
+        <div class="tl-co">Quantiphi Inc. — Remote</div>
+        <ul class="tl-pts">
+          <li>Translated business requirements into working GenAI prototypes with validation checkpoints</li>
+          <li>Led edge-case and fail-safe testing for Gemini agents — failure rates ↓30%</li>
+          <li>95% on-time delivery across end-to-end project management</li>
+        </ul>
+      </div>
+      <div class="tl">
+        <div class="tl-header"><span class="tl-date">Jan 2021 — Jun 2023</span><span class="tl-role">Senior Business Analyst</span></div>
+        <div class="tl-co">Quantiphi Analytics</div>
+        <ul class="tl-pts">
+          <li>Migrated 200+ SQL queries from Netezza to Snowflake — zero downstream disruption</li>
+          <li>Automated 10+ ETL/ELT workflows with Apache Airflow — latency ↓30%</li>
+          <li>Engineered BigQuery pipelines integrating 5+ Telecom APIs — 50+ analytics-ready KPIs</li>
+          <li>Enabled $1M+ in recurring revenue through high-impact client engagements</li>
+          <li>Mentored 5 interns → full-time roles. Managed 18+ projects: 100% on-time delivery</li>
+          <li>Designed 10+ optimised Snowflake schemas — query performance ↑35%</li>
+        </ul>
+      </div>
+      <div class="tl">
+        <div class="tl-header"><span class="tl-date">Aug 2023 — May 2025</span><span class="tl-role">MS, Data Science</span></div>
+        <div class="tl-co">Indiana University Bloomington</div>
+        <ul class="tl-pts"><li>AI/ML, data engineering, statistical methods. IRB-compliant research design: 4 experiments, 6 surveys, 20+ interviews.</li></ul>
+      </div>
+      <div class="tl">
+        <div class="tl-header"><span class="tl-date">Aug 2017 — May 2021</span><span class="tl-role">BE, Computer Engineering</span></div>
+        <div class="tl-co">Savitribai Phule Pune University</div>
+        <ul class="tl-pts"><li>Foundation in computer science, algorithms, and systems engineering.</li></ul>
+      </div>
+    `
+  },
+  hidden:{
+    title:'The Vault',sub:'Designed. Never shipped. The thinking is the work.',
+    html:()=>`
+      <p style="font-family:var(--serif);font-size:1.1rem;font-style:italic;line-height:1.85;color:var(--text-dim);border-left:2px solid rgba(248,113,113,.3);padding-left:18px;margin-bottom:2.5rem;max-width:560px">You found the hidden room. These systems are fully architected — every decision made, every failure mode mapped. They exist here because designing the system is where the real thinking happens.</p>
+      <div class="ub">
+        <div class="ub-name">CURRICULAR ANALYTICS PLATFORM</div>
+        <div class="ub-desc">A living intelligence layer over university curriculum data. Identifies which courses correlate with student outcomes, detects structural gaps across degree programs, and surfaces intervention points before students fall behind. Currently in development at Indiana University.</div>
+        <div class="flow"><div class="fn"><div class="fb">Student Records</div></div><div class="fa"></div><div class="fn"><div class="fb">Outcome Engine</div></div><div class="fa"></div><div class="fn"><div class="fb">Gap Detector</div></div><div class="fa"></div><div class="fn"><div class="fb">Alerts</div></div><div class="fa"></div><div class="fn"><div class="fb">Leadership Dashboard</div></div></div>
+      </div>
+      <div class="ub">
+        <div class="ub-name">SELF-HEALING DATA PIPELINE</div>
+        <div class="ub-desc">A pipeline that detects its own schema drift, classifies the failure type via LLM reasoning, attempts automated remediation, and escalates to a human only when confidence falls below threshold. Directly inspired by resolving 50+ ingestion failures manually at IU.</div>
+        <div class="flow"><div class="fn"><div class="fb">Monitor</div></div><div class="fa"></div><div class="fn"><div class="fb">Drift Detect</div></div><div class="fa"></div><div class="fn"><div class="fb">LLM Classify</div></div><div class="fa"></div><div class="fn"><div class="fb">Auto Fix</div></div><div class="fa"></div><div class="fn"><div class="fb">Confidence Gate</div></div><div class="fa"></div><div class="fn"><div class="fb">Escalate</div></div></div>
+      </div>
+      <div class="ub">
+        <div class="ub-name">PRD → AGILE BREAKDOWN GENERATOR</div>
+        <div class="ub-desc">Agentic workflow that ingests Product Requirements Documents and autonomously generates epics, user stories, and tasks via LLM reasoning — then populates Google Sheets for instant Agile planning. In active development.</div>
+        <div class="flow"><div class="fn"><div class="fb">PRD Input</div></div><div class="fa"></div><div class="fn"><div class="fb">LLM Parser</div></div><div class="fa"></div><div class="fn"><div class="fb">Epic Generator</div></div><div class="fa"></div><div class="fn"><div class="fb">Story Break</div></div><div class="fa"></div><div class="fn"><div class="fb">Sheets API</div></div></div>
+      </div>
+    `
+  },
+  contact:{
+    title:'Make Your Case',sub:'The architect is listening',
+    html:()=>`
+      <div class="ct-box">
+        <div style="font-size:9px;letter-spacing:4px;text-transform:uppercase;color:rgba(252,211,77,.4);margin-bottom:16px;font-family:var(--mono)">// Final Chamber — The Architect</div>
+        <div class="ct-head">You've reached<br>Bhargavi Jahagirdar.</div>
+        <div class="ct-sub" style="margin-top:10px">Make your case.</div>
+        <div class="ct-status" style="margin-top:10px"><span class="live-dot"></span>Actively seeking · Response &lt; 24 hours</div>
+        <a href="mailto:YOUR@EMAIL.COM" class="btn btn-orange">Send Transmission ↗</a>
+      </div>
+      <div class="ct-grid">
+        <div class="ct-cell"><div class="ct-cell-lbl">Open To</div><div class="ct-cell-val">AI Engineer · Data Engineer<br>Data Scientist · ML Engineer</div></div>
+        <div class="ct-cell"><div class="ct-cell-lbl">Location</div><div class="ct-cell-val">Indiana, USA<br><span style="color:var(--text-muted);font-size:11px">Open to remote & relocation</span></div></div>
+        <div class="ct-cell"><div class="ct-cell-lbl">Education</div><div class="ct-cell-val">MS Data Science · IU 2025<br>BE Computer Engineering · 2021</div></div>
+        <div class="ct-cell"><div class="ct-cell-lbl">Industries</div><div class="ct-cell-val">EdTech · Finance · Telecom<br>Healthcare · Retail · Supply Chain</div></div>
+      </div>
+    `
+  }
+};
+</script>
+</body>
+</html>
